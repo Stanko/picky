@@ -72,10 +72,7 @@ make test
 
 ### Releasing
 
-1. Once: create the signing certificate with `scripts/create-release-cert.sh` (back up the `.p12` it writes) and the tap repo with `gh repo create Stanko/homebrew-apps --public`.
-2. Bump `MARKETING_VERSION` (and `CURRENT_PROJECT_VERSION`) in `project.yml` and commit.
-3. `make release` builds, signs and zips the app, and updates the cask.
-4. `make publish` commits the cask, tags the version, creates the GitHub release and updates the tap. It asks before changing anything; `DRY_RUN=1 make publish` only prints the commands.
+See [RELEASE.md](RELEASE.md).
 
 ### App icon
 

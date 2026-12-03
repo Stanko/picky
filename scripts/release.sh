@@ -65,5 +65,5 @@ Picky $VERSION
   version: "$VERSION"
   sha256:  "$SHA"
 
-Updated $CASK. To publish (commit, tag, GitHub release, tap): make publish
+Updated $CASK. Next steps are in RELEASE.md.
 MSG
