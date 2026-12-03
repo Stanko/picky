@@ -177,7 +177,9 @@ A window with three tabs. There is no theme setting; the app always follows the 
 | Area | Choice |
 |---|---|
 | Project | XcodeGen (`project.yml`); the generated `.xcodeproj` is not committed |
-| Tooling | `make build`, `make run`, `make test` (color formatting unit tests in `PickyTests/`), `make clean` |
+| Info.plist | Not a committed file: generated from build settings in `project.yml` (`GENERATE_INFOPLIST_FILE`, `INFOPLIST_KEY_*` for display name, `LSUIElement` and category; version from `MARKETING_VERSION`) |
+| Signing | A shared `signing` setting group in `project.yml`; identity and team come from `Config/Signing.xcconfig` plus the git-ignored `Config/Local.xcconfig` |
+| Tooling | `make build` (Debug; `make build CONFIG=Release` for Release), `make run` (quits a running Picky, waits for it to exit, opens the new build), `make test` (color formatting unit tests in `PickyTests/`), `make install` (`scripts/install.sh`: Release build, quits Picky, replaces `/Applications/Picky.app`, launches it), `make quit`, `make clean` |
 | Formatting | swift-format, configured in `.swift-format` |
 | Capture | ScreenCaptureKit `SCStream` per display, excluding our own windows |
 | Rendering | Loupe redraws on every mouse move from the latest frame, so movement never waits on capture |

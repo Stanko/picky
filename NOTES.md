@@ -87,8 +87,10 @@ Full details are in [SPEC.md](SPEC.md).
 
 * Swift + AppKit, SwiftUI for settings. Not Rust: almost everything is macOS-only API anyway, and the shareable part (color conversion and formatting) is small enough to port later
 * macOS 14+
-* `make build` / `make run` / `make test` / `make clean`
-* `make install` builds Release and installs it to /Applications (`scripts/install.sh`)
+* `make build` (Debug, or `make build CONFIG=Release`) / `make run` / `make test` / `make quit` / `make clean`
+  * `make run` quits a running Picky, waits for it to exit, then opens the new build
+* `make install` builds Release, quits Picky, replaces /Applications/Picky.app and launches it (`scripts/install.sh`)
+* No committed Info.plist, it's generated from build settings in `project.yml`; signing identity/team live in `Config/Signing.xcconfig` + git-ignored `Config/Local.xcconfig`
 * swift-format, config in `.swift-format`
 * Open source, released on GitHub and Homebrew, no App Store
   * Signed with Developer ID and notarized, which the official Homebrew cask requires
