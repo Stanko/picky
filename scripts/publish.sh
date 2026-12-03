@@ -118,7 +118,11 @@ fi
 
 echo "==> Updating the tap ($TAP_REPO)"
 if [[ -d "$TAP_DIR/.git" ]]; then
-  run git -C "$TAP_DIR" pull --ff-only
+  # The first push into the empty tap may have failed: no main to pull yet.
+  # Named in full, since that failed push never set the upstream.
+  if git -C "$TAP_DIR" ls-remote --exit-code --heads origin main >/dev/null; then
+    run git -C "$TAP_DIR" pull --ff-only origin main
+  fi
 else
   run rm -rf "$TAP_DIR"
   run git clone "$TAP_URL" "$TAP_DIR"
