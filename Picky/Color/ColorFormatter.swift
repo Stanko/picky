@@ -2,6 +2,11 @@ import CoreGraphics
 import Foundation
 
 enum ColorFormatter {
+    /// In the format and profile chosen in settings: what gets copied.
+    static func string(for color: PickedColor) -> String {
+        string(for: color, format: Prefs.colorFormat, profile: Prefs.colorProfile)
+    }
+
     static func string(for color: PickedColor, format: ColorFormat, profile: ColorProfile) -> String {
         switch format {
         case .hex:
@@ -15,7 +20,7 @@ enum ColorFormatter {
             return "\(r) \(g) \(b)"
         case .displayP3:
             // Absolute: always real Display P3 values, whatever the profile.
-            let (r, g, b) = color.components(in: CGColorSpace(name: CGColorSpace.displayP3)!)
+            let (r, g, b) = color.components(in: ColorSpaces.displayP3)
             return "color(display-p3 \(decimal(r)) \(decimal(g)) \(decimal(b)))"
         case .oklch:
             // Absolute: computed from the real color, whatever the profile.
@@ -42,8 +47,8 @@ enum ColorFormatter {
     }
 
     /// OKLCH from linear sRGB (extended, so wide-gamut colors are not clipped).
-    static func oklch(_ color: PickedColor) -> (l: Double, c: Double, h: Double) {
-        let (r, g, b) = color.components(in: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!)
+    private static func oklch(_ color: PickedColor) -> (l: Double, c: Double, h: Double) {
+        let (r, g, b) = color.components(in: ColorSpaces.extendedLinearSRGB)
 
         let l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
         let m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b

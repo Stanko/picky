@@ -52,14 +52,16 @@ enum Prefs {
     static let zoomRange: ClosedRange<Double> = 4...20
     static let defaultPickerSize = 200.0
     static let defaultZoom = 8.0
+    static let defaultProfile = ColorProfile.displayNative
+    static let defaultFormat = ColorFormat.hex
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
             Key.showSettingsAtStart: true,
             Key.pickerSize: defaultPickerSize,
             Key.zoom: defaultZoom,
-            Key.colorProfile: ColorProfile.displayNative.rawValue,
-            Key.colorFormat: ColorFormat.hex.rawValue,
+            Key.colorProfile: defaultProfile.rawValue,
+            Key.colorFormat: defaultFormat.rawValue,
         ])
     }
 
@@ -68,8 +70,7 @@ enum Prefs {
     static var showSettingsAtStart: Bool { defaults.bool(forKey: Key.showSettingsAtStart) }
 
     static var pickerSize: Double {
-        get { validPickerSize(defaults.double(forKey: Key.pickerSize)) }
-        set { defaults.set(validPickerSize(newValue), forKey: Key.pickerSize) }
+        validPickerSize(defaults.double(forKey: Key.pickerSize))
     }
 
     static var zoom: Double {
@@ -88,17 +89,10 @@ enum Prefs {
     }
 
     static var colorProfile: ColorProfile {
-        ColorProfile(rawValue: defaults.string(forKey: Key.colorProfile) ?? "") ?? .displayNative
+        ColorProfile(rawValue: defaults.string(forKey: Key.colorProfile) ?? "") ?? defaultProfile
     }
 
     static var colorFormat: ColorFormat {
-        get { ColorFormat(rawValue: defaults.string(forKey: Key.colorFormat) ?? "") ?? .hex }
-        set { defaults.set(newValue.rawValue, forKey: Key.colorFormat) }
-    }
-}
-
-extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self {
-        min(max(self, range.lowerBound), range.upperBound)
+        ColorFormat(rawValue: defaults.string(forKey: Key.colorFormat) ?? "") ?? defaultFormat
     }
 }

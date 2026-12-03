@@ -3,8 +3,8 @@ import SwiftUI
 
 struct PopoverView: View {
     @ObservedObject var history: ColorHistory
-    @AppStorage(Prefs.Key.colorFormat) private var format: ColorFormat = .hex
-    @AppStorage(Prefs.Key.colorProfile) private var profile: ColorProfile = .displayNative
+    @AppStorage(Prefs.Key.colorFormat) private var format = Prefs.defaultFormat
+    @AppStorage(Prefs.Key.colorProfile) private var profile = Prefs.defaultProfile
 
     /// A history swatch was clicked; its text is already on the clipboard.
     let onSelect: (PickedColor) -> Void
@@ -58,8 +58,7 @@ struct PopoverView: View {
     private func swatch(_ color: PickedColor) -> some View {
         let text = ColorFormatter.string(for: color, format: format, profile: profile)
         return Button {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+            NSPasteboard.general.copy(text)
             onSelect(color)
         } label: {
             RoundedRectangle(cornerRadius: 4)

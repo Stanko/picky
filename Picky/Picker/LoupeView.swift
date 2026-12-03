@@ -51,6 +51,9 @@ final class LoupeView: NSView {
 
     private var lastGridKey: (CGFloat, CGFloat, Int, CGFloat)?
 
+    /// Outline-only layers covering the whole loupe.
+    private var strokeLayers: [CAShapeLayer] { [grid, centerOuter, centerInner, ring, outline, innerLine] }
+
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
@@ -59,17 +62,12 @@ final class LoupeView: NSView {
         loupe.masksToBounds = true
         loupe.backgroundColor = NSColor.black.cgColor
         pixels.magnificationFilter = .nearest
-        grid.fillColor = nil
+        strokeLayers.forEach { $0.fillColor = nil }
         grid.strokeColor = Self.gridColor.cgColor
-        centerOuter.fillColor = nil
         centerOuter.strokeColor = NSColor.black.withAlphaComponent(0.8).cgColor
-        centerInner.fillColor = nil
         centerInner.strokeColor = NSColor.white.cgColor
-        ring.fillColor = nil
         ring.lineWidth = Self.ringWidth
-        outline.fillColor = nil
         outline.lineWidth = Self.outlineWidth
-        innerLine.fillColor = nil
         innerLine.lineWidth = Self.outlineWidth
 
         // Bottom to top: pixels, grid, center cell, ring over the grid, outlines over the ring.
@@ -108,10 +106,6 @@ final class LoupeView: NSView {
         let snap = { (v: CGFloat) in (v * model.scale).rounded() / model.scale }
         let origin = CGPoint(x: snap(model.center.x - d / 2), y: snap(model.center.y - d / 2))
 
-        [loupe, pixels, grid, centerOuter, centerInner, innerLine, ring, outline, badge, swatch, label].forEach {
-            $0.contentsScale = model.scale
-        }
-
         loupe.frame = CGRect(origin: origin, size: CGSize(width: d, height: d))
         loupe.cornerRadius = d / 2
 
@@ -124,6 +118,7 @@ final class LoupeView: NSView {
         let key = (d, model.cellSize, model.pixelCount, model.scale)
         if lastGridKey.map({ $0 != key }) ?? true {
             lastGridKey = key
+            ([loupe, pixels, badge, swatch, label] + strokeLayers).forEach { $0.contentsScale = model.scale }
             layoutStatics(gridRect: gridRect, model: model)
         }
 
@@ -142,28 +137,21 @@ final class LoupeView: NSView {
             path.move(to: CGPoint(x: gridRect.minX, y: gridRect.minY + offset))
             path.addLine(to: CGPoint(x: gridRect.maxX, y: gridRect.minY + offset))
         }
-        grid.frame = loupe.bounds
+        strokeLayers.forEach { $0.frame = loupe.bounds }
         grid.path = path
         grid.lineWidth = hairline
 
         let cell = model.cellSize
         let centerRect = CGRect(x: d / 2 - cell / 2, y: d / 2 - cell / 2, width: cell, height: cell)
-        centerOuter.frame = loupe.bounds
-        centerOuter.lineWidth = 1
         centerOuter.path = CGPath(rect: centerRect.insetBy(dx: -0.5, dy: -0.5), transform: nil)
-        centerInner.frame = loupe.bounds
-        centerInner.lineWidth = 1
         centerInner.path = CGPath(rect: centerRect.insetBy(dx: 0.5, dy: 0.5), transform: nil)
 
         // Ring band at the edge; outlines on its outer and inner edge.
         func circle(inset: CGFloat) -> CGPath {
             CGPath(ellipseIn: loupe.bounds.insetBy(dx: inset, dy: inset), transform: nil)
         }
-        ring.frame = loupe.bounds
         ring.path = circle(inset: Self.ringWidth / 2)
-        outline.frame = loupe.bounds
         outline.path = circle(inset: Self.outlineWidth / 2)
-        innerLine.frame = loupe.bounds
         innerLine.path = circle(inset: Self.ringWidth - Self.outlineWidth / 2)
     }
 

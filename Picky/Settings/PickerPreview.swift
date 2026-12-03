@@ -98,7 +98,7 @@ final class PickerPreviewView: NSView {
             red: Double(pixel[0]) / 255,
             green: Double(pixel[1]) / 255,
             blue: Double(pixel[2]) / 255,
-            colorSpace: context.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+            colorSpace: context.colorSpace ?? ColorSpaces.sRGB
         )
 
         loupe.render(
@@ -118,7 +118,7 @@ final class PickerPreviewView: NSView {
     private func makeBackground(scale: CGFloat) -> CGContext? {
         let width = Int(bounds.width * scale)
         let height = Int(bounds.height * scale)
-        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let space = ColorSpaces.sRGB
         guard
             let context = CGContext(
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,

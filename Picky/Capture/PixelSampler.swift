@@ -6,10 +6,8 @@ import CoreVideo
 enum PixelSampler {
     struct Sample {
         let image: CGImage
-        /// Center pixel, 0–1, in the buffer's (display's) color space.
-        let red: Double
-        let green: Double
-        let blue: Double
+        /// The center pixel, in the given color space.
+        let color: PickedColor
     }
 
     static func sample(
@@ -72,9 +70,8 @@ enum PixelSampler {
 
         return Sample(
             image: image,
-            red: Double(red) / 255,
-            green: Double(green) / 255,
-            blue: Double(blue) / 255
+            color: PickedColor(
+                red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255, colorSpace: colorSpace)
         )
     }
 }

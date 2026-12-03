@@ -47,16 +47,15 @@ private final class PickerContentView: NSView {
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        trackingAreas.forEach(removeTrackingArea)
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        // `.inVisibleRect` follows the view's bounds, so one area is enough.
         addTrackingArea(
-            NSTrackingArea(
-                rect: .zero,
-                options: [.mouseMoved, .activeAlways, .inVisibleRect],
-                owner: self
-            ))
+            NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeAlways, .inVisibleRect], owner: self))
     }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
 
     override func mouseMoved(with event: NSEvent) { input?.pickerMouseMoved() }
     override func mouseDragged(with event: NSEvent) { input?.pickerMouseMoved() }

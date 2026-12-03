@@ -31,21 +31,10 @@ extension ColorProfile {
     func colorSpace(native: CGColorSpace) -> CGColorSpace {
         switch self {
         case .displayNative: native
-        case .displayP3: CGColorSpace(name: CGColorSpace.displayP3)!
-        case .sRGB: CGColorSpace(name: CGColorSpace.sRGB)!
-        case .genericRGB: NSColorSpace.genericRGB.cgColorSpace!
-        case .adobeRGB: CGColorSpace(name: CGColorSpace.adobeRGB1998)!
+        case .displayP3: ColorSpaces.displayP3
+        case .sRGB: ColorSpaces.sRGB
+        case .genericRGB: ColorSpaces.genericRGB
+        case .adobeRGB: ColorSpaces.adobeRGB
         }
-    }
-}
-
-extension NSScreen {
-    var displayID: CGDirectDisplayID {
-        (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
-    }
-
-    /// The color space of this display's framebuffer (and of its capture buffers).
-    var nativeColorSpace: CGColorSpace {
-        colorSpace?.cgColorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
     }
 }

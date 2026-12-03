@@ -1,4 +1,5 @@
 import AppKit
+import KeyboardShortcuts
 
 /// Runs the picker: one overlay window per screen, live capture, input handling.
 @MainActor
@@ -142,14 +143,11 @@ final class PickerController: PickerInputDelegate {
                 colorSpace: colorSpace
             ) {
                 image = sample.image
-                current = PickedColor(red: sample.red, green: sample.green, blue: sample.blue, colorSpace: colorSpace)
+                current = sample.color
             }
         }
 
-        let text =
-            current.map {
-                ColorFormatter.string(for: $0, format: Prefs.colorFormat, profile: Prefs.colorProfile)
-            } ?? "…"
+        let text = current.map(ColorFormatter.string(for:)) ?? "…"
 
         for window in windows {
             guard window.screen == screen else {
@@ -183,14 +181,15 @@ final class PickerController: PickerInputDelegate {
     }
 
     func pickerKeyDown(_ event: NSEvent) {
-        let step = event.modifierFlags.contains(.shift) ? 10 : 1
-        switch event.keyCode {
-        case 53: close() // esc
-        case 36, 76: pick(keepOpen: event.modifierFlags.contains(.shift)) // return, enter
-        case 123: nudge(dx: -step, dy: 0)
-        case 124: nudge(dx: step, dy: 0)
-        case 125: nudge(dx: 0, dy: -step)
-        case 126: nudge(dx: 0, dy: step)
+        let shift = event.modifierFlags.contains(.shift)
+        let step = shift ? 10 : 1
+        switch KeyboardShortcuts.Key(rawValue: Int(event.keyCode)) {
+        case .escape: close()
+        case .return, .keypadEnter: pick(keepOpen: shift)
+        case .leftArrow: nudge(dx: -step, dy: 0)
+        case .rightArrow: nudge(dx: step, dy: 0)
+        case .downArrow: nudge(dx: 0, dy: -step)
+        case .upArrow: nudge(dx: 0, dy: step)
         default:
             switch event.charactersIgnoringModifiers {
             case "+", "=": zoom(by: 1)
@@ -235,9 +234,7 @@ final class PickerController: PickerInputDelegate {
 
     private func pick(keepOpen: Bool) {
         guard let color = current else { return }
-        let text = ColorFormatter.string(for: color, format: Prefs.colorFormat, profile: Prefs.colorProfile)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        NSPasteboard.general.copy(ColorFormatter.string(for: color))
         onPick?(color)
         if !keepOpen { close() }
     }

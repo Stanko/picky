@@ -14,19 +14,11 @@ APP_NAME=Picky
 BUILT_APP="build/Build/Products/Release/$APP_NAME.app"
 DEST="/Applications/$APP_NAME.app"
 
-echo "==> Generating Xcode project"
-xcodegen generate --quiet
-
 echo "==> Building Release"
-xcodebuild -project "$APP_NAME.xcodeproj" -scheme "$APP_NAME" -configuration Release \
-	-derivedDataPath build -destination "platform=macOS,arch=$(uname -m)" -quiet build
+make build CONFIG=Release
 
 echo "==> Quitting running $APP_NAME"
-if pgrep -x "$APP_NAME" >/dev/null; then
-	pkill -x "$APP_NAME"
-	# Wait for it to exit before replacing the bundle.
-	while pgrep -x "$APP_NAME" >/dev/null; do sleep 0.2; done
-fi
+make quit
 
 echo "==> Installing to $DEST"
 # Remove the old copy first so files deleted from the project don't linger.

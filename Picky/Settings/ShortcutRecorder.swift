@@ -84,10 +84,10 @@ struct ShortcutRecorder: View {
             .subtracting([.capsLock, .numericPad, .function])
 
         if modifiers.isEmpty {
-            switch event.keyCode {
-            case 53: // esc
+            switch KeyboardShortcuts.Key(rawValue: Int(event.keyCode)) {
+            case .escape:
                 stopRecording()
-            case 51, 117: // delete, forward delete
+            case .delete, .deleteForward:
                 save(nil)
                 stopRecording()
             default:

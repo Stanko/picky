@@ -3,8 +3,8 @@ import SwiftUI
 struct PickerSettingsView: View {
     @AppStorage(Prefs.Key.pickerSize) private var pickerSize = Prefs.defaultPickerSize
     @AppStorage(Prefs.Key.zoom) private var zoom = Prefs.defaultZoom
-    @AppStorage(Prefs.Key.colorProfile) private var profile: ColorProfile = .displayNative
-    @AppStorage(Prefs.Key.colorFormat) private var format: ColorFormat = .hex
+    @AppStorage(Prefs.Key.colorProfile) private var profile = Prefs.defaultProfile
+    @AppStorage(Prefs.Key.colorFormat) private var format = Prefs.defaultFormat
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,7 +38,7 @@ struct PickerSettingsView: View {
     }
 }
 
-struct SliderRow: View {
+private struct SliderRow: View {
     let title: String
     @Binding var value: Double
     let range: ClosedRange<Double>

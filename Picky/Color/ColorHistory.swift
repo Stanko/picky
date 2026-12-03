@@ -28,11 +28,6 @@ final class ColorHistory: ObservableObject {
         save()
     }
 
-    func clear() {
-        colors.removeAll()
-        save()
-    }
-
     // MARK: - Persistence
 
     /// Color spaces are stored once (as ICC data) and referenced by index.

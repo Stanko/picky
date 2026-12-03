@@ -1,24 +1,17 @@
 import AppKit
+import Combine
 import CoreGraphics
 
 @MainActor
 final class ScreenRecordingPermission: ObservableObject {
     @Published private(set) var isGranted = CGPreflightScreenCaptureAccess()
 
-    private var observer: NSObjectProtocol?
-
     init() {
         // Re-check whenever the app comes back to front, e.g. after the user
         // toggles access in System Settings.
-        observer = NotificationCenter.default.addObserver(
-            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
-        }
-    }
-
-    deinit {
-        if let observer { NotificationCenter.default.removeObserver(observer) }
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+            .map { _ in CGPreflightScreenCaptureAccess() }
+            .assign(to: &$isGranted)
     }
 
     func refresh() {

@@ -7,7 +7,6 @@ enum PickyMain {
     @MainActor
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
         app.delegate = delegate
         app.run()
     }
