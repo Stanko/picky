@@ -1,8 +1,8 @@
 # Homebrew cask for Picky. scripts/release.sh updates version and sha256;
 # scripts/publish.sh copies it to Casks/picky.rb in the Stanko/homebrew-apps tap.
 cask "picky" do
-  version "0.1.0"
-  sha256 "1ee234296645afc6519c2a9351e31b7f44912096e532c77d37b90a83d82faf20"
+  version "0.1.1"
+  sha256 "0b0c6737d6da6d786ca5d03cb2cdff7d0b47149754a03827f32b07db8e63b43d"
 
   url "https://github.com/Stanko/picky/releases/download/v#{version}/Picky-#{version}.zip"
   name "Picky"
