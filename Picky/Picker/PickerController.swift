@@ -1,5 +1,6 @@
 import AppKit
 import KeyboardShortcuts
+import ScreenCaptureKit
 
 /// Runs the picker: one overlay window per screen, live capture, input handling.
 @MainActor
@@ -23,7 +24,8 @@ final class PickerController: PickerInputDelegate {
 
     func open() {
         guard !isActive else { return }
-        guard CGPreflightScreenCaptureAccess() else {
+        ScreenRecordingPermission.shared.refresh()
+        guard ScreenRecordingPermission.shared.isGranted else {
             onPermissionMissing?()
             return
         }
@@ -96,7 +98,12 @@ final class PickerController: PickerInputDelegate {
         }
         NSLog("Picky: screen capture stopped: \(error)")
         close()
-        if !CGPreflightScreenCaptureAccess() {
+        let permission = ScreenRecordingPermission.shared
+        if (error as? SCStreamError)?.code == .userDeclined {
+            permission.markRevoked()
+        }
+        permission.refresh()
+        if !permission.isGranted {
             onPermissionMissing?()
         }
     }

@@ -168,6 +168,8 @@ A window with three tabs. There is no theme setting; the app always follows the 
 - **Screen Recording** is the only permission needed. Without it, the picker can't capture other apps' pixels.
   - The first request shows only the system prompt.
   - Later requests open System Settings › Privacy & Security › Screen Recording.
+  - macOS checks access once per run, so a new grant only works after a restart. macOS offers "Quit & Reopen", but not always. After a request, the settings row says to restart and has "Open Settings…" and "Restart" buttons. Using the picker again in the same run shows that row and doesn't reopen System Settings.
+  - If access is turned off while Picky runs, a refused capture marks it as missing until restart.
 - The global shortcut uses Carbon hotkeys and needs no permission.
 - Keyboard and scroll input while picking go to our own window and need no permission.
 - macOS 15 periodically asks the user to re-confirm screen capture access. This is OS behavior we can't avoid.

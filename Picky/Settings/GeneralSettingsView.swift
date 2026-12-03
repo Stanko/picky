@@ -3,7 +3,7 @@ import SwiftUI
 struct GeneralSettingsView: View {
     @AppStorage(Prefs.Key.showSettingsAtStart) private var showSettingsAtStart = false
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
-    @StateObject private var screenRecording = ScreenRecordingPermission()
+    @ObservedObject private var screenRecording = ScreenRecordingPermission.shared
 
     var body: some View {
         Form {
@@ -28,10 +28,21 @@ struct GeneralSettingsView: View {
             if !screenRecording.isGranted {
                 Section("Permissions") {
                     LabeledContent {
-                        Button("Grant Access…") { screenRecording.request() }
+                        if screenRecording.wasRequested {
+                            HStack {
+                                Button("Open Settings…") { screenRecording.openSystemSettings() }
+                                Button("Restart") { screenRecording.restartApp() }
+                            }
+                        } else {
+                            Button("Grant Access…") { screenRecording.request() }
+                        }
                     } label: {
                         Text("Screen Recording")
-                        Text("Needed to read colors from the screen.")
+                        if screenRecording.wasRequested {
+                            Text("Turn on Picky in System Settings, then restart Picky.")
+                        } else {
+                            Text("Needed to read colors from the screen.")
+                        }
                     }
                 }
             }

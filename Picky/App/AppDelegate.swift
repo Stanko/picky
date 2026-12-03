@@ -16,7 +16,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         picker.onPermissionMissing = { [weak self] in
             self?.settingsWindow.show()
-            ScreenRecordingPermission.requestAccess()
+            // Asked already in this run: the settings window offers a restart
+            // and a way back to System Settings, so don't open it again.
+            let permission = ScreenRecordingPermission.shared
+            if !permission.wasRequested {
+                permission.request()
+            }
         }
 
         statusItem = StatusItemController(
