@@ -9,7 +9,8 @@ options:
 packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
-    from: 2.0.0
+    # Exact, so every release build uses the same code.
+    exactVersion: 2.4.0
 
 settingGroups:
   # See Config/Signing.xcconfig.
