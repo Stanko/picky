@@ -46,6 +46,17 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
+      configs:
+        # Debug builds are signed differently from releases. A separate ID
+        # gives them their own Screen Recording permission, so they never
+        # clash with the installed app. They also get their own settings.
+        # The own name tells them apart in System Settings.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: io.muffinman.Picky.dev
+          PRODUCT_NAME: Picky Dev
+          # Tests import the module as Picky.
+          PRODUCT_MODULE_NAME: Picky
+          INFOPLIST_KEY_CFBundleDisplayName: Picky Dev
 
   PickyTests:
     type: bundle.unit-test
@@ -61,6 +72,10 @@ targets:
       groups: [signing]
       base:
         GENERATE_INFOPLIST_FILE: YES
+      configs:
+        # Tests run in Debug, where the app is "Picky Dev".
+        Debug:
+          TEST_HOST: $(BUILT_PRODUCTS_DIR)/Picky Dev.app/Contents/MacOS/Picky Dev
 
 schemes:
   Picky:

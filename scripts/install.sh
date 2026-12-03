@@ -18,7 +18,7 @@ echo "==> Building Release"
 make build CONFIG=Release
 
 echo "==> Quitting running $APP_NAME"
-make quit
+make quit CONFIG=Release
 
 echo "==> Installing to $DEST"
 # Remove the old copy first so files deleted from the project don't linger.
