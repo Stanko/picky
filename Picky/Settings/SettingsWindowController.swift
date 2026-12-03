@@ -7,7 +7,12 @@ import SwiftUI
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
 
-    func show() {
+    /// Shows the window, on `tab` if given, else on the last selected tab.
+    func show(tab: SettingsTab? = nil) {
+        if let tab {
+            // The open view follows this through @AppStorage.
+            UserDefaults.standard.set(tab.rawValue, forKey: SettingsTab.storageKey)
+        }
         if window == nil {
             let hosting = NSHostingController(rootView: SettingsRootView())
             hosting.sizingOptions = .preferredContentSize

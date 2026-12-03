@@ -28,6 +28,8 @@ if [[ -z "${P12_PASSWORD:-}" ]]; then
   read -rs -p "Password for the .p12 backup: " P12_PASSWORD
   echo
 fi
+# OpenSSL reads it from the environment (-passout env:), keeping it out of `ps`.
+export P12_PASSWORD
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT

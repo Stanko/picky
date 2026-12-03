@@ -15,7 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.history.add(color)
         }
         picker.onPermissionMissing = { [weak self] in
-            self?.settingsWindow.show()
+            // General holds the permission notice and its buttons.
+            self?.settingsWindow.show(tab: .general)
             // Asked already in this run: the settings window offers a restart
             // and a way back to System Settings, so don't open it again.
             let permission = ScreenRecordingPermission.shared

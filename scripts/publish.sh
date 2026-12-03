@@ -53,8 +53,20 @@ $OTHER_CHANGES"
 command -v gh >/dev/null || fail "the GitHub CLI (gh) is required: brew install gh"
 gh auth status >/dev/null 2>&1 || fail "gh isn't logged in: gh auth login"
 gh repo view "$TAP_REPO" >/dev/null 2>&1 || fail "tap repo $TAP_REPO not found. Create it: gh repo create $TAP_REPO --public"
-if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git ls-remote --exit-code --tags origin "$TAG" >/dev/null 2>&1; then
-  fail "tag $TAG already exists. Bump MARKETING_VERSION in project.yml."
+
+# An existing tag is fine only when an earlier run got that far: the tag is on
+# HEAD and HEAD has this cask. Then the run picks up where it stopped.
+LOCAL_TAG=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)
+# The last line is the commit an annotated tag points to.
+REMOTE_TAG=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" 2>/dev/null | tail -1 | cut -f1 || true)
+RESUME=""
+if [[ -n "$LOCAL_TAG$REMOTE_TAG" ]]; then
+  HEAD_COMMIT=$(git rev-parse HEAD)
+  for commit in $LOCAL_TAG $REMOTE_TAG; do
+    [[ "$commit" == "$HEAD_COMMIT" ]] || fail "tag $TAG already exists on another commit. Bump MARKETING_VERSION in project.yml."
+  done
+  git diff --quiet HEAD -- "$CASK" || fail "tag $TAG already exists, but $CASK has changed since. Bump MARKETING_VERSION in project.yml."
+  RESUME=1
 fi
 
 cat <<MSG
@@ -64,33 +76,42 @@ Publish Picky $VERSION:
   - create the GitHub release $TAG on $APP_REPO with $ZIP
   - update Casks/picky.rb in $TAP_REPO and push it
 MSG
+[[ -z "$RESUME" ]] || echo "Tag $TAG already exists on HEAD: finishing an earlier, partial publish."
 read -r -p "Continue? [y/N] " answer
 [[ "$answer" == [yY] ]] || fail "cancelled, nothing was changed."
 
 echo "==> Committing the cask"
-if ! git diff --quiet -- "$CASK"; then
+# Against HEAD, so a staged cask counts too.
+if ! git diff --quiet HEAD -- "$CASK"; then
   run git commit -m "Release $VERSION" -- "$CASK"
 fi
 run git push origin "$BRANCH"
 
 echo "==> Tagging $TAG"
-run git tag "$TAG"
-run git push origin "$TAG"
+[[ -n "$LOCAL_TAG" ]] || run git tag "$TAG"
+[[ -n "$REMOTE_TAG" ]] || run git push origin "$TAG"
 
 echo "==> Creating the GitHub release"
-run gh release create "$TAG" "$ZIP" --repo "$APP_REPO" --title "Picky $VERSION" --generate-notes
+if gh release view "$TAG" --repo "$APP_REPO" >/dev/null 2>&1; then
+  echo "  already exists"
+else
+  run gh release create "$TAG" "$ZIP" --repo "$APP_REPO" --title "Picky $VERSION" --generate-notes
+fi
 
 echo "==> Updating the tap ($TAP_REPO)"
 if [[ -d "$TAP_DIR/.git" ]]; then
   run git -C "$TAP_DIR" pull --ff-only
 else
-  rm -rf "$TAP_DIR"
+  run rm -rf "$TAP_DIR"
   run gh repo clone "$TAP_REPO" "$TAP_DIR"
 fi
 run mkdir -p "$TAP_DIR/Casks"
 run cp "$CASK" "$TAP_DIR/Casks/picky.rb"
 run git -C "$TAP_DIR" add Casks/picky.rb
-run git -C "$TAP_DIR" commit -m "picky $VERSION"
+# Nothing to commit when an earlier run already updated the tap.
+if [[ -n "${DRY_RUN:-}" ]] || ! git -C "$TAP_DIR" diff --cached --quiet; then
+  run git -C "$TAP_DIR" commit -m "picky $VERSION"
+fi
 # Always to main: the first push into the new, empty tap creates the branch
 # (whatever the local git default branch is) and sets it as upstream.
 run git -C "$TAP_DIR" push -u origin HEAD:main

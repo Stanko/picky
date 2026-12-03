@@ -84,6 +84,7 @@ final class LoupeView: NSView {
         layer?.addSublayer(loupe)
         layer?.addSublayer(badge)
         isHidden = true
+        updateColors()
     }
 
     @available(*, unavailable)
@@ -122,7 +123,6 @@ final class LoupeView: NSView {
             layoutStatics(gridRect: gridRect, model: model)
         }
 
-        updateColors()
         layoutBadge(loupeFrame: loupe.frame, model: model)
     }
 

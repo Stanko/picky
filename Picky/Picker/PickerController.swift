@@ -31,6 +31,8 @@ final class PickerController: PickerInputDelegate {
         }
         isActive = true
         cursor = NSEvent.mouseLocation
+        // A partial scroll from the last session shouldn't count toward a zoom step.
+        scrollAccumulator = 0
 
         windows = NSScreen.screens.map { PickerWindow(screen: $0, input: self) }
         windows.forEach { $0.orderFrontRegardless() }
@@ -215,15 +217,17 @@ final class PickerController: PickerInputDelegate {
         }
         let threshold: CGFloat = 6
         scrollAccumulator += event.scrollingDeltaY
-        while abs(scrollAccumulator) >= threshold {
-            let direction: CGFloat = scrollAccumulator > 0 ? 1 : -1
-            zoom(by: direction)
-            scrollAccumulator -= direction * threshold
-        }
+        let steps = (scrollAccumulator / threshold).rounded(.towardZero)
+        guard steps != 0 else { return }
+        scrollAccumulator -= steps * threshold
+        zoom(by: steps)
     }
 
     private func zoom(by delta: Double) {
-        Prefs.zoom = Prefs.zoom.rounded() + delta
+        let zoom = Prefs.validZoom(Prefs.zoom.rounded() + delta)
+        // Already at the limit: nothing to save or redraw.
+        guard zoom != Prefs.zoom else { return }
+        Prefs.zoom = zoom
         render()
     }
 
