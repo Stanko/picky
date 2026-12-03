@@ -179,7 +179,7 @@ A window with three tabs. There is no theme setting; the app always follows the 
 | Project | XcodeGen (`project.yml`); the generated `.xcodeproj` is not committed |
 | Info.plist | Not a committed file: generated from build settings in `project.yml` (`GENERATE_INFOPLIST_FILE`, `INFOPLIST_KEY_*` for display name, `LSUIElement` and category; version from `MARKETING_VERSION`) |
 | Signing | A shared `signing` setting group in `project.yml`; identity and team come from `Config/Signing.xcconfig` plus the git-ignored `Config/Local.xcconfig` |
-| Tooling | `make build` (Debug; `make build CONFIG=Release` for Release), `make run` (quits a running Picky, waits for it to exit, opens the new build), `make test` (color formatting unit tests in `PickyTests/`), `make install` (`scripts/install.sh`: Release build, quits Picky, replaces `/Applications/Picky.app`, launches it), `make release` (`scripts/release.sh`, see Distribution), `make quit`, `make clean` |
+| Tooling | `make build` (Debug; `make build CONFIG=Release` for Release), `make run` (quits a running Picky, waits for it to exit, opens the new build), `make test` (color formatting unit tests in `PickyTests/`), `make install` (`scripts/install.sh`: Release build, quits Picky, replaces `/Applications/Picky.app`, launches it), `make release` and `make publish` (see Distribution), `make quit`, `make clean` |
 | Formatting | swift-format, configured in `.swift-format` |
 | Capture | ScreenCaptureKit `SCStream` per display, excluding our own windows |
 | Rendering | Loupe redraws on every mouse move from the latest frame, so movement never waits on capture |
@@ -193,10 +193,10 @@ A window with three tabs. There is no theme setting; the app always follows the 
 
 ## Distribution
 
-- GitHub releases plus a personal Homebrew tap (`Stanko/homebrew-tap`): `brew install --cask stanko/tap/picky`. No paid Apple Developer Program, so no Developer ID, no notarization and no official `homebrew/cask`.
+- GitHub releases plus a personal Homebrew tap (`Stanko/homebrew-apps`, shared by all my apps): `brew install --cask stanko/apps/picky`. No paid Apple Developer Program, so no Developer ID, no notarization and no official `homebrew/cask`.
 - **Signing:** releases are signed with a self-signed "Picky Release" certificate, valid for 100 years, made once by `scripts/create-release-cert.sh`. macOS ties the Screen Recording permission to the signature, so every release must use the same certificate. If it's lost, every user has to grant the permission again. The `.p12` backup is kept outside the repo.
 - **Quarantine:** without notarization, Gatekeeper blocks downloaded copies. The cask removes the quarantine flag after install (`postflight_steps` running `xattr`). Manual downloads need the same `xattr` command, documented in the README.
-- **Release build:** `make release` builds Release for Apple Silicon and Intel, re-signs the app with the release certificate (hardened runtime, no entitlements), verifies the signature, zips it to `build/Picky-<version>.zip` and updates version and sha256 in `packaging/picky.rb`. Publishing is manual: tag, `gh release create`, then copy the cask to the tap repo.
+- **Release build:** `make release` builds Release for Apple Silicon and Intel, re-signs the app with the release certificate (hardened runtime, no entitlements), verifies the signature, zips it to `build/Picky-<version>.zip` and updates version and sha256 in `packaging/picky.rb`. `make publish` (`scripts/publish.sh`) then, after a confirmation: commits the cask and pushes the branch, tags and pushes `v<version>`, creates the GitHub release with the zip, and copies the cask to `Casks/picky.rb` in the tap and pushes it. `DRY_RUN=1` prints the commands instead.
 - **During development:** sign with a stable Apple Development identity. Ad-hoc signing changes the signature on each build, and macOS then resets the Screen Recording permission every time.
 
 ## Milestones

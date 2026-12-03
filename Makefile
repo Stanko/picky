@@ -5,7 +5,7 @@ APP := build/Build/Products/$(CONFIG)/Picky.app
 XCODEBUILD := xcodebuild -project Picky.xcodeproj -scheme Picky -derivedDataPath build \
 	-destination "$(DESTINATION)" -quiet
 
-.PHONY: project build run install release test clean quit
+.PHONY: project build run install release publish test clean quit
 
 project:
 	xcodegen generate --quiet
@@ -29,6 +29,9 @@ install:
 
 release:
 	scripts/release.sh
+
+publish:
+	scripts/publish.sh
 
 clean:
 	rm -rf build Picky.xcodeproj

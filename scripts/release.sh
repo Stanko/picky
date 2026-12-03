@@ -65,10 +65,5 @@ Picky $VERSION
   version: "$VERSION"
   sha256:  "$SHA"
 
-Updated $CASK. To publish:
-
-  git tag v$VERSION && git push origin v$VERSION
-  gh release create v$VERSION $ZIP --repo Stanko/picky --title "Picky $VERSION" --generate-notes
-
-Then copy $CASK to Casks/picky.rb in the Stanko/homebrew-tap repo, commit and push.
+Updated $CASK. To publish (commit, tag, GitHub release, tap): make publish
 MSG

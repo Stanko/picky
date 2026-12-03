@@ -27,7 +27,7 @@ I tried a lot of pickers and they either got too bloated or I didn't like the us
 ## Install
 
 ```bash
-brew install --cask stanko/tap/picky
+brew install --cask stanko/apps/picky
 ```
 
 Or download the zip from [Releases](https://github.com/Stanko/picky/releases) and move `Picky.app` to `/Applications`.
@@ -67,6 +67,13 @@ Run tests:
 ```bash
 make test
 ```
+
+### Releasing
+
+1. Once: create the signing certificate with `scripts/create-release-cert.sh` (back up the `.p12` it writes) and the tap repo with `gh repo create Stanko/homebrew-apps --public`.
+2. Bump `MARKETING_VERSION` (and `CURRENT_PROJECT_VERSION`) in `project.yml` and commit.
+3. `make release` builds, signs and zips the app, and updates the cask.
+4. `make publish` commits the cask, tags the version, creates the GitHub release and updates the tap. It asks before changing anything; `DRY_RUN=1 make publish` only prints the commands.
 
 ### App icon
 
