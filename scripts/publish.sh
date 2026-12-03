@@ -91,8 +91,9 @@ run mkdir -p "$TAP_DIR/Casks"
 run cp "$CASK" "$TAP_DIR/Casks/picky.rb"
 run git -C "$TAP_DIR" add Casks/picky.rb
 run git -C "$TAP_DIR" commit -m "picky $VERSION"
-# -u: the first push into the new, empty tap has to set the upstream branch.
-run git -C "$TAP_DIR" push -u origin HEAD
+# Always to main: the first push into the new, empty tap creates the branch
+# (whatever the local git default branch is) and sets it as upstream.
+run git -C "$TAP_DIR" push -u origin HEAD:main
 
 echo
 echo "Published Picky $VERSION. Install or update with:"
