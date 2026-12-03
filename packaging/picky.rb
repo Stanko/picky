@@ -24,7 +24,7 @@ cask "picky" do
     run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Picky.app"]
   end
 
-  uninstall quit: "app.picky.Picky"
+  uninstall quit: "io.muffinman.Picky"
 
-  zap trash: "~/Library/Preferences/app.picky.Picky.plist"
+  zap trash: "~/Library/Preferences/io.muffinman.Picky.plist"
 end
