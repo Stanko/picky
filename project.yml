@@ -1,7 +1,7 @@
 name: Picky
 
 options:
-  bundleIdPrefix: app.picky
+  bundleIdPrefix: io.muffinman
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true

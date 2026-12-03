@@ -57,7 +57,7 @@ enum Prefs {
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
-            Key.showSettingsAtStart: true,
+            Key.showSettingsAtStart: false,
             Key.pickerSize: defaultPickerSize,
             Key.zoom: defaultZoom,
             Key.colorProfile: defaultProfile.rawValue,

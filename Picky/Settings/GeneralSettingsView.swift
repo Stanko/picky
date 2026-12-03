@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GeneralSettingsView: View {
-    @AppStorage(Prefs.Key.showSettingsAtStart) private var showSettingsAtStart = true
+    @AppStorage(Prefs.Key.showSettingsAtStart) private var showSettingsAtStart = false
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @StateObject private var screenRecording = ScreenRecordingPermission()
 

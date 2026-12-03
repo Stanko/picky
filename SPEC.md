@@ -137,7 +137,7 @@ A window with three tabs. There is no theme setting; the app always follows the 
 
 - Start at login (off by default).
   - If macOS needs the user's approval (they turned Picky off in Login Items before), the toggle stays on and System Settings › Login Items opens.
-- Show settings at start (on by default).
+- Show settings at start (off by default).
 - Picker shortcut (`⌃⌥⌘P`).
   - Shows "Click to set" when empty.
   - Clicking it starts recording and shows "Press shortcut" in the primary text color.
