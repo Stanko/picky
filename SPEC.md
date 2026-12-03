@@ -130,7 +130,7 @@ A window with three tabs. There is no theme setting; the app always follows the 
   - Each tab is a Lucide icon (20px) above a 12px label, with a gap between them. Tab buttons have 8px vertical and 10px horizontal padding.
   - A separator between the tab bar and the content, on every tab.
   - The title bar and tab bar share a slightly lighter background than the tab content below the separator, in both light and dark mode.
-- **Size:** all tabs share one width (460px); the window height follows the selected tab.
+- **Size:** all tabs share one width (400px); the window height follows the selected tab.
 - Reopens on the last selected tab.
 
 ### General (`settings` icon)

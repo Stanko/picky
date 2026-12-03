@@ -68,7 +68,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
 /// Tab bar, separator, then the selected tab. Reopens on the last tab.
 struct SettingsRootView: View {
-    static let width: CGFloat = 450
+    static let width: CGFloat = 400
 
     @AppStorage(SettingsTab.storageKey) private var tab: SettingsTab = .general
 
