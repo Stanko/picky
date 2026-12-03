@@ -1,0 +1,60 @@
+import AppKit
+import KeyboardShortcuts
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let settingsWindow = SettingsWindowController()
+    private let picker = PickerController()
+    private let history = ColorHistory()
+    private var statusItem: StatusItemController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Prefs.registerDefaults()
+
+        picker.onPick = { [weak self] color in
+            self?.history.add(color)
+        }
+        picker.onPermissionMissing = { [weak self] in
+            self?.settingsWindow.show()
+            ScreenRecordingPermission.requestAccess()
+        }
+
+        statusItem = StatusItemController(
+            history: history,
+            onPick: { [weak self] in self?.openPicker() },
+            onOpenSettings: { [weak self] in self?.settingsWindow.show() }
+        )
+
+        KeyboardShortcuts.onKeyUp(for: .openPicker) { [weak self] in
+            self?.openPicker()
+        }
+
+        if Prefs.showSettingsAtStart {
+            // Wait for launch to finish, so the window can come to the front.
+            DispatchQueue.main.async { [weak self] in
+                self?.settingsWindow.show()
+            }
+        }
+
+        #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--show-popover") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                    self?.statusItem?.showPopoverForDebugging()
+                }
+            }
+        #endif
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settingsWindow.show()
+        return false
+    }
+
+    private func openPicker() {
+        if picker.isActive {
+            picker.close()
+        } else {
+            picker.open()
+        }
+    }
+}

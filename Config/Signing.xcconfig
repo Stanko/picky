@@ -1,0 +1,12 @@
+// Code signing. Defaults to ad-hoc ("-") so anyone can build.
+//
+// For a stable signature (Screen Recording permission survives rebuilds),
+// create Config/Local.xcconfig (git-ignored) with:
+//
+//   PICKY_SIGN_IDENTITY = Apple Development
+//   PICKY_TEAM = <your team ID>
+
+PICKY_SIGN_IDENTITY = -
+PICKY_TEAM =
+
+#include? "Local.xcconfig"

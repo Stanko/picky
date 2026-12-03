@@ -1,0 +1,75 @@
+name: Picky
+
+options:
+  bundleIdPrefix: app.picky
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    from: 2.0.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+
+targets:
+  Picky:
+    type: application
+    platform: macOS
+    sources:
+      - Picky
+    dependencies:
+      - package: KeyboardShortcuts
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+    info:
+      path: Picky/Info.plist
+      properties:
+        CFBundleDisplayName: Picky
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.graphics-design
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.picky.Picky
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # See Config/Signing.xcconfig.
+        CODE_SIGN_IDENTITY: $(PICKY_SIGN_IDENTITY)
+        DEVELOPMENT_TEAM: $(PICKY_TEAM)
+        CODE_SIGN_STYLE: Manual
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+
+  PickyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - PickyTests
+    dependencies:
+      - target: Picky
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+    settings:
+      base:
+        CODE_SIGN_IDENTITY: $(PICKY_SIGN_IDENTITY)
+        DEVELOPMENT_TEAM: $(PICKY_TEAM)
+        CODE_SIGN_STYLE: Manual
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Picky:
+    build:
+      targets:
+        Picky: all
+        PickyTests: [test]
+    test:
+      targets:
+        - PickyTests
