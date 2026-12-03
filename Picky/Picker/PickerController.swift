@@ -84,6 +84,7 @@ final class PickerController: PickerInputDelegate {
         windows.removeAll()
         current = nil
         NSCursor.unhide()
+        MemoryRelief.soon()
     }
 
     /// A capture failed to start or stopped on its own. Only the current

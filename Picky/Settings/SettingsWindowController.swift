@@ -39,6 +39,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         window?.delegate = nil
         window = nil
+        MemoryRelief.soon()
     }
 }
 

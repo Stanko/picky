@@ -1,6 +1,6 @@
 # Picky
 
-A simple color picker for MacOS.
+A lightweight color picker for macOS.
 
 I tried a lot of pickers and they either got too bloated or I didn't like the user experience. I decided to build one (with the help of AI) to match my needs.
 
@@ -9,24 +9,22 @@ I tried a lot of pickers and they either got too bloated or I didn't like the us
 ## Features
 
 - Lives in the menu bar, no dock icon
-- Open it by the global shortcut or clicking the menu bar icon
+- Open it with a global shortcut (configurable) or by clicking the menu bar icon
+- Picking copies the color to the clipboard
 - Zoom in / out using `⌘` + scroll or `+` / `-`
-- Shift + Click to select multiple time
+- Shift + click to pick multiple colors without closing the picker
 - Keyboard controls
-  - Move it using arrows (hold Shift to jump quicker)
+  - Move the picker with the arrow keys (hold Shift to jump quicker)
   - Enter to select
-- Select a color profile and color format
-
-## Shortcuts
+- Choose the output format (hex, RGB, OKLCH, …) and color profile (sRGB, Display P3, …)
+- Recent colors are shown in the popover, click one to copy it again
 
 ## Requirements
 
-- MacOS 14 or newer.
-- Screen Recording permission. MacOS needs it to let the app read colors from the screen. Picky asks for it the first time you use the picker.
+- macOS 14 or newer.
+- Screen Recording permission. macOS needs it to let the app read colors from the screen. Picky asks for it the first time you use the picker.
 
 ## Build from source
-
-Build it from source.
 
 You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
@@ -42,12 +40,29 @@ make install
 
 ## Development
 
+Build and run:
+
 ```bash
 make run
 ```
+
+Run tests:
 
 ```bash
 make test
 ```
 
-The build is ad-hoc signed by default, so anyone can build it. The catch is that MacOS forgets the Screen Recording permission after every rebuild. To avoid that, sign with your own Apple Development identity. See [Config/Signing.xcconfig](Config/Signing.xcconfig).
+### Signing
+
+The build is ad-hoc signed by default, so anyone can build it. The catch is that macOS forgets the Screen Recording permission after every rebuild.
+
+To keep the permission, sign with your own Apple Development identity. Create `Config/Local.xcconfig` (it's git-ignored) with:
+
+```
+PICKY_SIGN_IDENTITY = Apple Development
+PICKY_TEAM = <your team ID>
+```
+
+## Contributing
+
+Contributions are welcome, but I plan to keep it very light on purpose.
