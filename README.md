@@ -34,7 +34,9 @@ Or download the zip from [Releases](https://github.com/Stanko/picky/releases) an
 
 The first time you pick a color, macOS asks for the Screen Recording permission. Turn it on for Picky in System Settings → Privacy & Security → Screen & System Audio Recording.
 
-Picky is not notarized by Apple (that needs a paid developer account), so macOS blocks it when it's downloaded from the internet. The Homebrew cask takes care of that. If you downloaded the zip yourself, run:
+### "Picky can't be opened"
+
+Picky is not notarized by Apple (notarization requires a paid developer account), so macOS blocks it when it's downloaded from the internet. The Homebrew cask takes care of that. If you downloaded the zip yourself, run:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Picky.app
