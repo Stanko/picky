@@ -1,4 +1,4 @@
-// Generates the placeholder AppIcon.appiconset. Run: swift scripts/make-placeholder-icon.swift
+// Generates the AppIcon.appiconset from code. Run: swift scripts/create-icon.swift
 import AppKit
 
 let out = URL(fileURLWithPath: "Picky/Resources/Assets.xcassets/AppIcon.appiconset")

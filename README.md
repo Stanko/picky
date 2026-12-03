@@ -68,6 +68,14 @@ Run tests:
 make test
 ```
 
+### App icon
+
+The app icon is drawn in code by `scripts/create-icon.swift`. To change it, edit the script and regenerate every size in `Picky/Resources/Assets.xcassets/AppIcon.appiconset`:
+
+```bash
+swift scripts/create-icon.swift
+```
+
 ### Signing
 
 The build is ad-hoc signed by default, so anyone can build it. The catch is that macOS forgets the Screen Recording permission after every rebuild.
