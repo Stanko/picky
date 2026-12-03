@@ -12,11 +12,7 @@ Replace `0.1.0` below with the version you are releasing.
 
    Save the `.p12` file it writes and its password somewhere safe (a password manager), then delete the file. Every release must be signed with this certificate. With a new one, users have to grant the Screen Recording permission again.
 
-2. Create a public `homebrew-apps` repo on GitHub and clone it next to this one:
-
-   ```bash
-   git clone git@github.com:Stanko/homebrew-apps.git ../homebrew-apps
-   ```
+2. Create a public, empty `homebrew-apps` repo on GitHub. This is the Homebrew tap.
 
 ## Every release
 
@@ -28,27 +24,17 @@ Replace `0.1.0` below with the version you are releasing.
    make release
    ```
 
-3. Commit the cask, tag the release and push both:
+3. Publish:
 
    ```bash
-   git commit -m "Release 0.1.0" packaging/picky.rb
-   git tag v0.1.0
-   git push origin HEAD v0.1.0
+   make publish
    ```
 
-4. Open [github.com/Stanko/picky/releases/new](https://github.com/Stanko/picky/releases/new), pick the `v0.1.0` tag, attach `build/Picky-0.1.0.zip` and publish. Don't rename the zip, the cask expects that name.
+   It commits the cask, tags `v0.1.0` and pushes both. Then it opens the GitHub release page and shows the zip in Finder. Attach `build/Picky-0.1.0.zip` (don't rename it), publish, and press Enter in the terminal. Last, it copies the cask into the tap and pushes it.
 
-5. Update the tap:
+   `DRY_RUN=1 make publish` only prints what it would do.
 
-   ```bash
-   mkdir -p ../homebrew-apps/Casks
-   cp packaging/picky.rb ../homebrew-apps/Casks/picky.rb
-   git -C ../homebrew-apps add Casks
-   git -C ../homebrew-apps commit -m "picky 0.1.0"
-   git -C ../homebrew-apps push origin HEAD
-   ```
-
-6. Check that it installs:
+4. Check that it installs:
 
    ```bash
    brew update

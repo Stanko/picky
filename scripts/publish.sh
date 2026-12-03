@@ -2,8 +2,10 @@
 # Publishes the release built by scripts/release.sh (make release):
 #   1. commits the updated cask (packaging/picky.rb) and pushes the branch,
 #   2. tags v<version> and pushes the tag,
-#   3. creates the GitHub release with build/Picky-<version>.zip,
+#   3. opens the GitHub "new release" page, where you attach
+#      build/Picky-<version>.zip and publish, and waits until the zip is online,
 #   4. copies the cask to Casks/picky.rb in the Homebrew tap repo and pushes it.
+# Uses only git and curl, no GitHub CLI.
 # Asks for confirmation before changing anything.
 # Run: scripts/publish.sh   (or: make publish)
 #
@@ -16,6 +18,7 @@ cd "$(dirname "$0")/.."
 
 APP_REPO="${APP_REPO:-Stanko/picky}"
 TAP_REPO="${TAP_REPO:-Stanko/homebrew-apps}"
+TAP_URL="git@github.com:$TAP_REPO.git"
 CASK=packaging/picky.rb
 TAP_DIR=build/tap
 
@@ -36,6 +39,9 @@ VERSION=$(sed -nE 's/^[[:space:]]+MARKETING_VERSION:[[:space:]]*"?([^"[:space:]]
 [[ -n "$VERSION" ]] || fail "couldn't read MARKETING_VERSION from project.yml."
 TAG="v$VERSION"
 ZIP="build/Picky-$VERSION.zip"
+# Where the cask downloads the zip from.
+ZIP_URL="https://github.com/$APP_REPO/releases/download/$TAG/Picky-$VERSION.zip"
+NEW_RELEASE_URL="https://github.com/$APP_REPO/releases/new?tag=$TAG&title=Picky+$VERSION"
 BRANCH=$(git branch --show-current)
 
 # Everything must match the release that was built.
@@ -50,9 +56,12 @@ OTHER_CHANGES=$(git status --porcelain | grep -v " $CASK\$" || true)
 $OTHER_CHANGES"
 
 [[ -n "$BRANCH" ]] || fail "not on a branch."
-command -v gh >/dev/null || fail "the GitHub CLI (gh) is required: brew install gh"
-gh auth status >/dev/null 2>&1 || fail "gh isn't logged in: gh auth login"
-gh repo view "$TAP_REPO" >/dev/null 2>&1 || fail "tap repo $TAP_REPO not found. Create it: gh repo create $TAP_REPO --public"
+git ls-remote "$TAP_URL" >/dev/null 2>&1 || fail "tap repo $TAP_REPO not found. Create it on github.com (public)."
+
+# GitHub answers 302 (a redirect to the file) once the release has the zip.
+release_is_online() {
+  [[ "$(curl -s -o /dev/null -w '%{http_code}' -I "$ZIP_URL")" == 302 ]]
+}
 
 # An existing tag is fine only when an earlier run got that far: the tag is on
 # HEAD and HEAD has this cask. Then the run picks up where it stopped.
@@ -73,7 +82,7 @@ cat <<MSG
 Publish Picky $VERSION:
   - commit $CASK and push $BRANCH to origin
   - tag $TAG and push it
-  - create the GitHub release $TAG on $APP_REPO with $ZIP
+  - open the GitHub release page for $TAG, where you attach $ZIP and publish
   - update Casks/picky.rb in $TAP_REPO and push it
 MSG
 [[ -z "$RESUME" ]] || echo "Tag $TAG already exists on HEAD: finishing an earlier, partial publish."
@@ -91,11 +100,20 @@ echo "==> Tagging $TAG"
 [[ -n "$LOCAL_TAG" ]] || run git tag "$TAG"
 [[ -n "$REMOTE_TAG" ]] || run git push origin "$TAG"
 
-echo "==> Creating the GitHub release"
-if gh release view "$TAG" --repo "$APP_REPO" >/dev/null 2>&1; then
-  echo "  already exists"
+echo "==> GitHub release"
+if release_is_online; then
+  echo "  already published"
+elif [[ -n "${DRY_RUN:-}" ]]; then
+  echo "  [dry run] open $NEW_RELEASE_URL"
 else
-  run gh release create "$TAG" "$ZIP" --repo "$APP_REPO" --title "Picky $VERSION" --generate-notes
+  open "$NEW_RELEASE_URL"
+  open -R "$ZIP"
+  echo "  In the browser: attach $ZIP (shown in Finder, don't rename it) and publish."
+  until release_is_online; do
+    read -r -p "  Press Enter once the release is published. " _
+    release_is_online || echo "  $ZIP_URL isn't online yet."
+  done
+  echo "  published"
 fi
 
 echo "==> Updating the tap ($TAP_REPO)"
@@ -103,7 +121,7 @@ if [[ -d "$TAP_DIR/.git" ]]; then
   run git -C "$TAP_DIR" pull --ff-only
 else
   run rm -rf "$TAP_DIR"
-  run gh repo clone "$TAP_REPO" "$TAP_DIR"
+  run git clone "$TAP_URL" "$TAP_DIR"
 fi
 run mkdir -p "$TAP_DIR/Casks"
 run cp "$CASK" "$TAP_DIR/Casks/picky.rb"
