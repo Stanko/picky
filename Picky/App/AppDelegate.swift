@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Prefs.registerDefaults()
+        installMainMenu()
 
         picker.onPick = { [weak self] color in
             self?.history.add(color)
@@ -54,6 +55,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         settingsWindow.show()
         return false
+    }
+
+    /// Never shown (Picky has no menu bar), but macOS takes ⌘W and ⌘Q
+    /// from the main menu, so without one they do nothing.
+    private func installMainMenu() {
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        menu.addItem(withTitle: "Quit Picky", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let item = NSMenuItem()
+        item.submenu = menu
+        NSApp.mainMenu = NSMenu()
+        NSApp.mainMenu?.addItem(item)
     }
 
     private func openPicker() {
