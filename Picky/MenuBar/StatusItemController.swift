@@ -3,7 +3,7 @@ import Combine
 import SwiftUI
 
 @MainActor
-final class StatusItemController: NSObject {
+final class StatusItemController: NSObject, NSPopoverDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let popover = NSPopover()
     private let onPick: () -> Void
@@ -42,6 +42,7 @@ final class StatusItemController: NSObject {
             .store(in: &cancellables)
 
         popover.behavior = .transient
+        popover.delegate = self
         popover.contentViewController = NSHostingController(
             rootView: PopoverView(
                 history: history,
@@ -90,5 +91,9 @@ final class StatusItemController: NSObject {
             // No initial focus ring on the format dropdown.
             popover.contentViewController?.view.window?.makeFirstResponder(nil)
         }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        MemoryRelief.soon()
     }
 }
