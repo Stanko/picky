@@ -69,7 +69,9 @@ final class ScreenCapture {
             config.pixelFormat = kCVPixelFormatType_32BGRA
             config.showsCursor = false
             config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
-            config.queueDepth = 5
+            // The minimum. Only the latest frame is used, and each one is a
+            // full-resolution surface (~59 MB on a 5K display).
+            config.queueDepth = 3
 
             let output = StreamOutput(displayID: display.displayID, store: frames, onFrame: onFrame, onError: onError)
             let stream = SCStream(filter: filter, configuration: config, delegate: output)

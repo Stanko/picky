@@ -1,8 +1,10 @@
 import AppKit
 import SwiftUI
 
+/// Creates the settings window on demand and releases it (with its SwiftUI
+/// views, preview bitmap and layers) when it closes.
 @MainActor
-final class SettingsWindowController {
+final class SettingsWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
 
     func show() {
@@ -19,6 +21,7 @@ final class SettingsWindowController {
             window.backgroundColor = .settingsTabBar
             window.isReleasedWhenClosed = false
             window.title = "Picky"
+            window.delegate = self
             window.center()
             self.window = window
         }
@@ -31,6 +34,11 @@ final class SettingsWindowController {
         window.level = .floating
         window.orderFrontRegardless()
         DispatchQueue.main.async { window.level = .normal }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        window?.delegate = nil
+        window = nil
     }
 }
 
@@ -60,7 +68,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
 
 /// Tab bar, separator, then the selected tab. Reopens on the last tab.
 struct SettingsRootView: View {
-    static let width: CGFloat = 460
+    static let width: CGFloat = 450
 
     @AppStorage(SettingsTab.storageKey) private var tab: SettingsTab = .general
 
