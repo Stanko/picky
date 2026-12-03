@@ -19,7 +19,7 @@ final class ColorFormatterTests: XCTestCase {
         let c = color(58 / 255, 123 / 255, 213 / 255)
         XCTAssertEqual(format(c, .hex), "#3a7bd5")
         XCTAssertEqual(format(c, .rgb), "rgb(58 123 213)")
-        XCTAssertEqual(format(c, .plainRGB), "58 123 213")
+        XCTAssertEqual(format(c, .plainRGB), "58, 123, 213")
     }
 
     func testDisplayNativeDoesNotConvert() {

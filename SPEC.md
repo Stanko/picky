@@ -117,7 +117,7 @@ There is no alpha in any format, because screen pixels are always opaque.
 | CSS RGB | `rgb(58 123 213)` |
 | CSS OKLCH | `oklch(58.2% 0.155 258.4)` |
 | CSS Display P3 | `color(display-p3 0.27 0.48 0.81)` |
-| Plain RGB | `58 123 213` |
+| Plain RGB | `58, 123, 213` |
 
 - OKLCH and Display P3 are computed from the absolute color, so they are correct regardless of the profile setting.
 

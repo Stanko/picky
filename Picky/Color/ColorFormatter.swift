@@ -17,7 +17,7 @@ enum ColorFormatter {
             return "rgb(\(r) \(g) \(b))"
         case .plainRGB:
             let (r, g, b) = bytes(color, profile)
-            return "\(r) \(g) \(b)"
+            return "\(r), \(g), \(b)"
         case .displayP3:
             // Absolute: always real Display P3 values, whatever the profile.
             let (r, g, b) = color.components(in: ColorSpaces.displayP3)
