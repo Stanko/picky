@@ -24,6 +24,22 @@ I tried a lot of pickers and they either got too bloated or I didn't like the us
 - macOS 14 or newer.
 - Screen Recording permission. macOS needs it to let the app read colors from the screen. Picky asks for it the first time you use the picker.
 
+## Install
+
+```bash
+brew install --cask stanko/tap/picky
+```
+
+Or download the zip from [Releases](https://github.com/Stanko/picky/releases) and move `Picky.app` to `/Applications`.
+
+The first time you pick a color, macOS asks for the Screen Recording permission. Turn it on for Picky in System Settings → Privacy & Security → Screen & System Audio Recording.
+
+Picky is not notarized by Apple (that needs a paid developer account), so macOS blocks it when it's downloaded from the internet. The Homebrew cask takes care of that. If you downloaded the zip yourself, run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Picky.app
+```
+
 ## Build from source
 
 You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen):

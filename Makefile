@@ -1,9 +1,11 @@
 CONFIG ?= Debug
+# Builds for this Mac only. scripts/release.sh overrides it to build for both architectures.
+DESTINATION ?= platform=macOS,arch=$(shell uname -m)
 APP := build/Build/Products/$(CONFIG)/Picky.app
 XCODEBUILD := xcodebuild -project Picky.xcodeproj -scheme Picky -derivedDataPath build \
-	-destination "platform=macOS,arch=$(shell uname -m)" -quiet
+	-destination "$(DESTINATION)" -quiet
 
-.PHONY: project build run install test clean quit
+.PHONY: project build run install release test clean quit
 
 project:
 	xcodegen generate --quiet
@@ -24,6 +26,9 @@ test: project
 
 install:
 	scripts/install.sh
+
+release:
+	scripts/release.sh
 
 clean:
 	rm -rf build Picky.xcodeproj
