@@ -88,7 +88,18 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             popover.performClose(nil)
         } else {
             NSApp.activate()
-            popover.show(relativeTo: anchorRect(for: button), of: button, preferredEdge: .minY)
+            // Size it up front. Otherwise it resizes after opening, which
+            // could undo the position fix below.
+            if let view = popover.contentViewController?.view {
+                popover.contentSize = view.fittingSize
+            }
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            closeGapBelowIcon(button)
+            logGeometry(button, "after fix")
+            // Again later, in case macOS moves the popover after it opens.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.logGeometry(button, "0.5s later")
+            }
             // No initial focus ring on the format dropdown.
             popover.contentViewController?.view.window?.makeFirstResponder(nil)
 
@@ -103,19 +114,42 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         }
     }
 
-    /// The button's bounds, cut off at the menu bar's bottom edge. On macOS 27
-    /// the popover shows up ~20pt too low, possibly because the button reaches
-    /// below the menu bar. Elsewhere this is just the button's bounds.
-    private func anchorRect(for button: NSStatusBarButton) -> NSRect {
-        guard let window = button.window, let screen = window.screen else { return button.bounds }
-        var rect = window.convertToScreen(button.convert(button.bounds, to: nil))
-        let menuBarBottom = screen.visibleFrame.maxY
-        // Skip when the menu bar auto-hides (no height) or the button is fully inside it.
-        guard menuBarBottom < screen.frame.maxY, rect.minY < menuBarBottom, menuBarBottom < rect.maxY
-        else { return button.bounds }
-        rect.size.height = rect.maxY - menuBarBottom
-        rect.origin.y = menuBarBottom
-        return button.convert(window.convertFromScreen(rect), from: nil)
+    /// macOS 27 shows the popover ~20pt below the icon. Move it up so its top
+    /// touches the icon's bottom edge, as on earlier versions (gap is 0 there).
+    private func closeGapBelowIcon(_ button: NSStatusBarButton) {
+        guard let buttonWindow = button.window,
+            let popoverWindow = popover.contentViewController?.view.window
+        else { return }
+        let iconBottom = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil)).minY
+        let gap = iconBottom - popoverWindow.frame.maxY
+        logGeometry(button, "before fix, gap \(gap)")
+        guard gap > 2 else { return }
+        popoverWindow.setFrameOrigin(NSPoint(x: popoverWindow.frame.minX, y: popoverWindow.frame.minY + gap))
+    }
+
+    // TEMP: popover position on macOS 27, written to ~/Library/Logs/Picky/popover.log.
+    // Remove once the position is confirmed.
+    private func logGeometry(_ button: NSStatusBarButton, _ label: String) {
+        guard let window = button.window, let screen = window.screen else { return }
+        func str(_ rect: NSRect?) -> String { rect.map(NSStringFromRect) ?? "nil" }
+        let line = """
+            \(Date()) \(label)
+              os \(ProcessInfo.processInfo.operatingSystemVersionString)
+              screen \(str(screen.frame)) visible \(str(screen.visibleFrame)) safeTop \(screen.safeAreaInsets.top)
+              buttonWindow \(str(window.frame)) button \(str(window.convertToScreen(button.convert(button.bounds, to: nil))))
+              popoverWindow \(str(popover.contentViewController?.view.window?.frame))
+
+            """
+        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Picky")
+        let file = dir.appendingPathComponent("popover.log")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if let handle = try? FileHandle(forWritingTo: file) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? Data(line.utf8).write(to: file)
+        }
     }
 
     func popoverDidClose(_ notification: Notification) {
