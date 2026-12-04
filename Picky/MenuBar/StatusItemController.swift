@@ -10,6 +10,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private var fill: NSColor?
     private var cancellables: Set<AnyCancellable> = []
     private var appearanceObservation: NSKeyValueObservation?
+    private var outsideClickMonitor: Any?
 
     init(history: ColorHistory, onPick: @escaping () -> Void, onOpenSettings: @escaping () -> Void) {
         self.onPick = onPick
@@ -87,13 +88,41 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             popover.performClose(nil)
         } else {
             NSApp.activate()
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.show(relativeTo: anchorRect(for: button), of: button, preferredEdge: .minY)
             // No initial focus ring on the format dropdown.
             popover.contentViewController?.view.window?.makeFirstResponder(nil)
+
+            // On macOS 27 `.transient` alone doesn't close the popover when
+            // clicking other apps or the menu bar, so watch for those clicks.
+            // Clicks on Picky's own icon don't reach this monitor.
+            outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            ) { [weak self] _ in
+                self?.popover.performClose(nil)
+            }
         }
     }
 
+    /// The button's bounds, cut off at the menu bar's bottom edge. On macOS 27
+    /// the popover shows up ~20pt too low, possibly because the button reaches
+    /// below the menu bar. Elsewhere this is just the button's bounds.
+    private func anchorRect(for button: NSStatusBarButton) -> NSRect {
+        guard let window = button.window, let screen = window.screen else { return button.bounds }
+        var rect = window.convertToScreen(button.convert(button.bounds, to: nil))
+        let menuBarBottom = screen.visibleFrame.maxY
+        // Skip when the menu bar auto-hides (no height) or the button is fully inside it.
+        guard menuBarBottom < screen.frame.maxY, rect.minY < menuBarBottom, menuBarBottom < rect.maxY
+        else { return button.bounds }
+        rect.size.height = rect.maxY - menuBarBottom
+        rect.origin.y = menuBarBottom
+        return button.convert(window.convertFromScreen(rect), from: nil)
+    }
+
     func popoverDidClose(_ notification: Notification) {
+        if let monitor = outsideClickMonitor {
+            NSEvent.removeMonitor(monitor)
+            outsideClickMonitor = nil
+        }
         MemoryRelief.soon()
     }
 }
