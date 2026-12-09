@@ -9,7 +9,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let onPick: () -> Void
     private var fill: NSColor?
     private var cancellables: Set<AnyCancellable> = []
-    private var appearanceObservation: NSKeyValueObservation?
     private var outsideClickMonitor: Any?
 
     init(history: ColorHistory, onPick: @escaping () -> Void, onOpenSettings: @escaping () -> Void) {
@@ -21,11 +20,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             button.target = self
             button.action = #selector(buttonClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-
-            // The menu bar's appearance follows the wallpaper, not the app theme.
-            appearanceObservation = button.observe(\.effectiveAppearance) { [weak self] _, _ in
-                DispatchQueue.main.async { self?.redrawIcon() }
-            }
         }
 
         // Icon shows the most recent pick.
