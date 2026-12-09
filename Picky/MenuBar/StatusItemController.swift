@@ -88,8 +88,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
                 popover.contentSize = view.fittingSize
             }
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            let window = popover.contentViewController?.view.window
+            // A menu bar click can leave the popover inactive even after requesting app activation.
+            window?.makeKey()
             // No initial focus ring on the format dropdown.
-            popover.contentViewController?.view.window?.makeFirstResponder(nil)
+            window?.makeFirstResponder(nil)
 
             // On macOS 27 `.transient` alone doesn't close the popover when
             // clicking other apps or the menu bar, so watch for those clicks.
