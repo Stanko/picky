@@ -125,7 +125,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             NSEvent.removeMonitor(monitor)
             outsideClickMonitor = nil
         }
+        let closedPopover = popover
         popover = nil
+        // Let any SwiftUI action that closed the popover finish before detaching its content.
+        DispatchQueue.main.async {
+            closedPopover?.contentViewController = nil
+        }
         MemoryRelief.soon()
     }
 }

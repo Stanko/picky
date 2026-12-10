@@ -42,8 +42,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        window?.delegate = nil
-        window = nil
+        guard let window else { return }
+        window.delegate = nil
+        self.window = nil
+        // Let AppKit finish closing the window before detaching its SwiftUI content.
+        DispatchQueue.main.async {
+            window.contentViewController = nil
+        }
         MemoryRelief.soon()
     }
 }
