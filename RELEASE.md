@@ -14,6 +14,8 @@ Replace `0.1.0` below with the version you are releasing.
 
 2. Create a public, empty `homebrew-apps` repo on GitHub. This is the Homebrew tap.
 
+3. Install the GitHub CLI (`gh`) and run `gh auth login` with an account that can publish releases. Git must also have SSH push access to both repositories.
+
 ## Every release
 
 1. Set the new version (`MARKETING_VERSION`) in `project.yml` and commit.
@@ -30,7 +32,7 @@ Replace `0.1.0` below with the version you are releasing.
    make publish
    ```
 
-   It commits the cask, tags `v0.1.0` and pushes both. Then it opens the GitHub release page and shows the zip in Finder. Attach `build/Picky-0.1.0.zip` (don't rename it), publish, and press Enter in the terminal. Last, it copies the cask into the tap and pushes it.
+   The script commits the cask, pushes the branch and tag, and uses `gh` to upload `build/Picky-0.1.0.zip` and publish the GitHub release. After verifying the uploaded checksum, it updates the Homebrew tap. If a step fails, rerun `make publish` with the same zip to finish the release.
 
    `DRY_RUN=1 make publish` only prints what it would do.
 
